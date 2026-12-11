@@ -1838,6 +1838,16 @@ input.dce{display:none!important}
 .tagl{border:0;cursor:pointer;font:500 12px/18px var(--sans)}
 .tagl:hover{text-decoration:underline}
 @media (min-width:700px){.tagrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto auto;align-items:center;gap:12px}}
+/* Vistas del cliente (enlace de pago, correo, portal): en modo demo, «Salir del modo demo» queda visible en todas las anchuras, porque no hay menú lateral */
+body.demo.ext .proto{display:flex!important}
+body.demo.ext .proto .keep{display:inline-flex!important;opacity:.7}
+body.demo.ext .proto .ptoggle{display:none!important}
+body.demo.ext .proto:hover .keep,body.demo.ext .proto .keep:focus-visible{opacity:1}
+/* SC-020 · Cobranza: filas de Seguimiento con las mismas columnas que Por confirmar; la de acciones es fija para que no se muevan entre filas */
+@media (min-width:700px){.crow.cp.cf{grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) 148px 130px}.crow.cp.cf .pact{margin-inline-start:0;flex-wrap:nowrap;white-space:nowrap}}
+.nodot .chip::before{content:none;display:none}
+.nodot .chip{padding-inline-start:0;background:none}
+.banner.err>.i{flex:none;width:20px;height:20px;font-size:20px;align-self:flex-start}
 </style>
 </head>
 <body>
