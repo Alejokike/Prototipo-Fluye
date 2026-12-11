@@ -1864,6 +1864,7 @@ body.demo.ext .proto:hover .keep,body.demo.ext .proto .keep:focus-visible{opacit
 /* Escenario del prototipo (barra de la demostración) */
 .fb2-scen { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 31; width: min(320px, calc(100% - 32px)); max-height: calc(100% - 140px); overflow: auto; background: var(--surface-container-lowest); border-radius: 16px; box-shadow: 0px 8px 28px 0px rgba(0, 0, 0, 0.14); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
 @media (max-width: 839px) { .fb2-scen { bottom: calc(124px + env(safe-area-inset-bottom, 0px)); } }
+.fb2-scen > * { flex: none; }
 .fb2-scen h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
 .fb2-scen .fb-note { font-size: 12px; line-height: 16px; color: var(--on-surface-variant); margin: 0; }
 .fb2-scen .fb-field { display: flex; flex-direction: column; gap: 4px; }
@@ -2046,6 +2047,18 @@ body.demo.ext .proto:hover .keep,body.demo.ext .proto .keep:focus-visible{opacit
 .fb2 .fb-check input { width: 16px; height: 16px; accent-color: var(--primary); }
 .fb2 .fb-forbidden { max-width: 520px; margin: var(--s10) auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--s3); }
 .fb2 .fb-forbidden .ms-icon { font-size: 40px; color: var(--outline); }
+/* SC-022 · Facturación v2 alineada con el DS (11-dic): estados sin punto, botón de historial en el encabezado y «Cómo se cobra» sin tarjetas internas */
+.fb2 .fb-status::before{content:none;display:none}
+.fb2 .fb-status{gap:0}
+.fb2 .fb-howl{margin:0;padding-inline-start:20px;display:grid;gap:12px}
+.fb2 .fb-howl strong{font-weight:600}
+.fb2 .fb-howl p{margin:2px 0 0;color:var(--on-surface-variant);font-size:13px;line-height:18px}
+/* SC-022 · Facturación: la tarjeta «Pagos pendientes» no se estira a la altura de la de pago */
+.fb2 .fb-owe{align-items:start}
+/* SC-022 · el fondo del modal de Facturación cubre también el menú lateral: el contenedor principal sube sobre él mientras el modal está abierto */
+.main:has(.fb2 .fb-scrim){z-index:46}
+/* SC-022 · filtro de cargos (opción 1): desplegable «Cobro del fee» con conteos, junto a Exportar */
+.fb2 .fb-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>

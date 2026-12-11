@@ -129,7 +129,7 @@ var DEC_META=[
  {k:'steps',t:'Primeros pasos (demostración)',o:[['new','Cuenta nueva: se completan con lo que hagas'],['auto','Según los datos de la cuenta']]},
  {k:'cliState',t:'Lista de clientes · estado (demostración)',o:[['data','Con clientes'],['empty','Cuenta sin clientes'],['loading','Cargando'],['error','Error al cargar']]}
 ];
-var FDEF={clients:{q:'',ev:'all',lim:'all',kind:'all',st:'all'},sales:{q:'',cur:'all',st:'all',due:'all',op:'all',tag:'all',cond:'all',ret:'all'},users:{q:'',role:'all',st:'all'},port:{lvl:'all',cli:'all'},ppend:{q:'',st:'all'},phist:{q:'',st:'all'}};
+var FDEF={clients:{q:'',ev:'all',lim:'all',kind:'all',st:'all'},sales:{q:'',cur:'all',st:'all',due:'all',op:'all',tag:'all',cond:'all',ret:'all'},users:{q:'',role:'all',st:'all'},port:{lvl:'all',cli:'all'},ppend:{q:'',st:'all'},phist:{q:'',st:'all'},fbc:{q:'',st:'all'}};
 var PPOPTS={};
 var S={
  seller:{name:'Carolina Mejías',company:'Aceros y Perfiles de Guayana C.A.',country:'VE',city:'Puerto Ordaz'},
@@ -3341,6 +3341,7 @@ document.addEventListener('click',function(ev){
   var dn0=(val('vdc')||'').trim();ci.state='emitida';ci.prog=pv;ci.doc=dn0?{name:dn0,version:1,sentAt:TODAY}:null;
   sv.events.unshift({t:stamp(),x:'Valuación '+kk+' emitida: '+mtL(ci.amount,sv.cur,'es')});S.dlg=null;toast('Valuación emitida al cliente');route();}
  else if(act==='invAck'){var sk=sale(id);if(sk&&!sk.invAck){sk.invAck=TODAY;sk.events.unshift({t:stamp(),x:'El cliente confirmó haber recibido la factura'});}route();}
+ else if(act==='fbTab'){FB.st.tab=el.getAttribute('data-v');route();}
  else if(act==='pvTab'){pvKeep();if(S.rpt&&!S.rpt.done)S.rpt=null;S.pvTab=el.getAttribute('data-v');route();}
  else if(act==='pvAmt'){pvKeep();if(S.rptF)S.rptF.a=el.getAttribute('data-v');if(S.rpt&&!S.rpt.done)S.rpt=null;route();}
  else if(act==='payScope'){S.payScope=el.getAttribute('data-v');route();}
@@ -4156,7 +4157,7 @@ var FB=(function(){
  var TODAY_='2026-12-11',RATE=312.5,VAT=0.16,CUR_M='2026-12';
  var MONTHS=['2026-07','2026-08','2026-09','2026-10','2026-11','2026-12'];
  var V_FACTOR={'2026-07':0.62,'2026-08':0.7,'2026-09':0.78,'2026-10':0.86,'2026-11':0.93,'2026-12':1};
- var EXEC={name:'María Fernanda Ruiz',email:'mf.ruiz@fluye.example'};
+ var EXEC={name:'tu ejecutiva',email:'cobros@fluye.example'};
  var PAY_TO=[['Banco','Banco de ejemplo · 0000'],['Cuenta corriente','0000 0000 00 0000000000'],['Titular','Fluye (cuenta de ejemplo)'],['RIF','J-00000000-0']];
  var CUSTOMERS=['Ferretería Los Andes C.A.','Distribuidora Caribe','Inversiones Ávila','Panadería La Esquina','Comercial Orinoco','Agro Llanos C.A.','Repuestos El Valle','Farmacia Altamira'];
  var ORIGIN={online:['bolt','Pago en línea'],reported:['upload_file','Reportado por tu cliente'],seller:['edit_note','Registrado por ti']};
@@ -4169,7 +4170,9 @@ var FB=(function(){
  var rr=function(n){return Math.round(n*100)/100;};
  var pctFor=function(V){return rr(Math.max(0.4,Math.min(4,4*Math.pow(2,-Math.log10(Math.max(V,1)/5000)))));};
  var st={disp:false,V:15000,cap:null,nov:'UNPAID',data:'normal',outSet:'one',errCharges:false,tab:'month',filter:'all',page:1,pageSize:10,loading:{},outside:[],dlg:null,scen:false};
- function outsideRows(set){var a={id:'V-1042',customer:'Ferretería Los Andes C.A.',invoice:'000871',balance:2400,currency:'USD',daysOverdue:8,query:{status:'SCHEDULED',date:'2026-12-13'},answered:false},b={id:'V-1038',customer:'Comercial Orinoco',invoice:'000866',balance:185000,currency:'VES',daysOverdue:15,query:{status:'SENT',date:'2026-12-04'},answered:false},c={id:'V-1031',customer:'Inversiones Ávila',invoice:'000859',balance:950,currency:'USD',daysOverdue:11,query:{status:'SCHEDULED',date:'2026-12-12'},answered:true};return set==='none'?[]:set==='three'?[a,b,c]:[a];}
+ function outsideRowsOld(set){var a={id:'V-1042',customer:'Ferretería Los Andes C.A.',invoice:'000871',balance:2400,currency:'USD',daysOverdue:8,query:{status:'SCHEDULED',date:'2026-12-13'},answered:false},b={id:'V-1038',customer:'Comercial Orinoco',invoice:'000866',balance:185000,currency:'VES',daysOverdue:15,query:{status:'SENT',date:'2026-12-04'},answered:false},c={id:'V-1031',customer:'Inversiones Ávila',invoice:'000859',balance:950,currency:'USD',daysOverdue:11,query:{status:'SCHEDULED',date:'2026-12-12'},answered:true};return set==='none'?[]:set==='three'?[a,b,c]:[a];}
+ /* 11-dic: las ventas de «¿Te pagaron por fuera?» son ventas reales del prototipo (vencidas hace más de 7 días y sin pagos registrados), para que «Registrar pago» abra la venta en cuestión. Si no hay ninguna, se usan las de ejemplo. */
+ function outsideRows(set){var T=[{status:'SCHEDULED',date:'2026-12-13'},{status:'SENT',date:'2026-12-04'},{status:'SCHEDULED',date:'2026-12-12'}],rs=S.sales.filter(function(x){return x.status==='active'&&!x.payments.length&&!openClaims(x).length&&daysTo(x.due)<-7;}).sort(function(p,q){return daysTo(q.due)-daysTo(p.due);}).slice(0,3).map(function(x,i){return {id:x.id,customer:buyer(x.buyerId).name,invoice:x.invoice||'—',balance:balance(x),currency:x.cur,daysOverdue:-daysTo(x.due),query:T[i],answered:i===2};});if(!rs.length)return outsideRowsOld(set);return set==='none'?[]:set==='three'?rs:rs.slice(0,1);}
  st.outside=outsideRows('one');
  var nf2=new Intl.NumberFormat('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});
  var money=function(v,cur){return cur+' '+nf2.format(v);},pctTxt=function(p){return nf2.format(p)+' %';};
@@ -4201,28 +4204,36 @@ var FB=(function(){
  function modeLabel(){return creditOn()?'Con evaluación de crédito':'Solo cobranza';}
 
  function view(){
-  var unpaid=unpaidInvoices(),tabs=[['month','Este mes',unpaid.length],['history','Historial',0]];
-  return head('Facturación','Lo que te cobra Fluye por los pagos que recibes, lo que debes y cómo pagarlo.',null,['#/config','Configuración'])+
+  var unpaid=unpaidInvoices(),toggle=st.tab==='month'?'<button type="button" class="btn btn-o" data-act="fbTab" data-v="history">'+ic('history')+'Historial</button>':'<button type="button" class="btn btn-o" data-act="fbTab" data-v="month">'+ic('calendar')+'Este mes</button>';
+  return head('Facturación',null,toggle,['#/config','Configuración'])+
    '<div class="fb2"><div class="fb-page">'+
-   '<div class="fb-tabs" role="tablist" aria-label="Secciones de Facturación">'+tabs.map(function(t){return '<button class="fb-tab" type="button" role="tab" id="fbtab-'+t[0]+'" aria-controls="fbpanel-'+t[0]+'" aria-selected="'+(st.tab===t[0])+'" tabindex="'+(st.tab===t[0]?0:-1)+'" data-fb="tab" data-v="'+t[0]+'">'+t[1]+(t[2]?'<span class="fb-count">'+t[2]+'</span>':'')+'</button>';}).join('')+'</div>'+
-   '<div role="tabpanel" id="fbpanel-'+st.tab+'" aria-labelledby="fbtab-'+st.tab+'" class="fb-page">'+(st.tab==='month'?monthTab(unpaid):historyTab())+'</div>'+
+   '<div class="fb-page">'+(st.tab==='month'?monthTab(unpaid):historyTab())+'</div>'+
    '<p class="fb-custody">'+mi('shield')+'Fluye nunca recibe ni custodia el dinero de la operación; su fee lo cobra un tercero regulado y se factura aparte más IVA.</p>'+
-   '</div>'+(st.dlg?invoiceDialog(st.dlg):'')+'</div>';
+   '</div>'+(st.dlg?invoiceDialog(st.dlg):'')+(st.payDlg?payDialog():'')+'</div>';
  }
  function forbidden(){return '<div class="fb2"><div class="fb-forbidden" role="alert">'+mi('lock')+'<h1>No tienes acceso a Facturación</h1><p class="fb-muted">Solo el propietario y los administradores ven lo que cobra Fluye. Si lo necesitas, pídeselo a un administrador.</p><a class="fb-btn fb-outlined" href="#/config">Volver a Configuración</a></div></div>';}
  function monthTab(unpaid){var open=unpaid.filter(function(f){return f.status==='OVERDUE';})[0]||unpaid[0];
   return (L('all')?'<section class="fb-panel">'+skeleton(3)+'</section>':open?owe(open,unpaid):upToDate())+monthSummary()+
-   '<div class="fb-grid"><div class="fb-col">'+outside()+charges()+'</div><div class="fb-col">'+conditions()+'</div></div>'+how();}
+   '<div class="fb-grid"><div class="fb-col">'+outside()+charges()+how()+'</div><div class="fb-col">'+conditions()+'</div></div>';}
  function upToDate(){if(st.data==='first')return '';return '<div class="fb-notice fb-success" role="status">'+mi('check_circle')+'<span><strong>Estás al día con Fluye.</strong> Tu próxima factura se emite el '+esc(d(nextMonthFirst(CUR_M)))+'.</span></div>';}
  function owe(open,unpaid){var late=open.status==='OVERDUE',sum=rr(unpaid.reduce(function(s,f){return s+f.due;},0));
-  return '<section class="fb-owe" aria-label="Pendiente de pago"><div class="fb-panel"><div class="fb-owe-top"><h2>Pendiente de pago</h2>'+sChip(late?'error':'warning',late?'Venció el '+ds(open.dueDate):'Vence el '+ds(open.dueDate))+'</div>'+
+  return '<section class="fb-owe" aria-label="Pagos pendientes"><div class="fb-panel"><div class="fb-owe-top"><h2>Pagos pendientes</h2>'+sChip(late?'error':'warning',late?'Venció el '+ds(open.dueDate):'Vence el '+ds(open.dueDate))+'</div>'+
    '<div><span class="fb-small fb-muted">Factura <span class="fb-mono">'+esc(open.number)+'</span> de '+esc(monthOnly(open.month))+'</span><div class="fb-owe-amount">'+nf2.format(sum)+'<small>USD</small></div><div class="fb-owe-bs">'+esc(money(rr(sum*RATE),'Bs'))+' hoy, a '+esc(nf2.format(RATE))+' Bs por dólar</div></div>'+
    '<dl class="fb-owe-break"><dt>Fees de '+esc(monthOnly(open.month))+'</dt><dd>'+esc(money(open.base,'USD'))+'</dd><dt>IVA 16 %</dt><dd>'+esc(money(open.vat,'USD'))+'</dd>'+(open.retained?'<dt>Ya retenido en tus cobros</dt><dd>− '+esc(money(open.retained,'USD'))+'</dd>':'')+'<dt class="fb-grand">A pagar</dt><dd class="fb-grand">'+esc(money(open.due,'USD'))+'</dd></dl>'+
-   '<div class="fb-owe-actions"><button class="fb-btn fb-filled" type="button" data-fb="invoice" data-m="'+open.month+'">'+mi('description')+'Ver factura</button><button class="fb-btn fb-outlined" type="button" data-fb="sent">'+mi('forward_to_inbox')+'Ya pagué: enviar comprobante</button></div></div>'+pay()+'</section>';}
- function pay(){return '<section class="fb-panel" id="fbPayPanel" tabindex="-1" aria-labelledby="fbPayTitle"><h2 id="fbPayTitle">Cómo pagas</h2><p class="fb-panel-note">Transfiere en bolívares a la tasa oficial del día del pago y envía el comprobante a tu ejecutiva.</p><div class="fb-pay-rows">'+
-   PAY_TO.map(function(p,i){return '<div class="fb-pay-row"><div><span class="fb-lbl">'+esc(p[0])+'</span><span class="fb-val fb-mono" id="fbpay'+i+'">'+esc(p[1])+'</span></div><button class="fb-iconbtn" type="button" data-fb="copy" data-v="fbpay'+i+'" aria-label="Copiar '+esc(p[0].toLowerCase())+'">'+mi('content_copy')+'</button></div>';}).join('')+
-   '<div class="fb-pay-row"><div><span class="fb-lbl">Comprobante a '+esc(EXEC.name)+'</span><span class="fb-val fb-mono" id="fbpayMail">'+esc(EXEC.email)+'</span></div><button class="fb-iconbtn" type="button" data-fb="copy" data-v="fbpayMail" aria-label="Copiar correo de tu ejecutiva">'+mi('content_copy')+'</button></div></div>'+
-   '<div class="fb-soon-row">'+mi('account_balance')+'<div class="fb-txt"><strong>Débito domiciliado</strong><span class="fb-small fb-muted">Fluye debitará tu factura sin que transfieras cada mes.</span></div>'+sChip('info','Pronto')+'</div><p class="fb-panel-note">Datos de ejemplo: la cuenta de Fluye la define Operations.</p></section>';}
+   '</div>'+pay(sum)+'</section>';}
+ function pay(due){var rows=[['Banco',PAY_TO[0][1]],['Titular de la cuenta',PAY_TO[2][1]],['RIF',PAY_TO[3][1]],['Número de cuenta',PAY_TO[1][1]]],
+  acc=rows.map(function(r,i){return '<div class="pv-ar"><div><div class="t-lm muted">'+esc(r[0])+'</div><div class="mono" id="fbpay'+i+'">'+esc(r[1])+'</div></div><button class="btn btn-tn btn-sm btn-sq" type="button" data-fb="copy" data-v="fbpay'+i+'" aria-label="Copiar '+esc(r[0].toLowerCase())+'" title="Copiar">'+ic('content_copy')+'</button></div>';}).join('')+'<div class="pv-aa"><button class="btn btn-tn btn-sm" type="button" data-fb="copyall">'+ic('content_copy')+'Copiar todos</button></div>',
+  pt=st.payTab==='auto'?'auto':'manual',
+  manual='<div class="pv-acc">'+acc+'</div><button type="button" class="btn btn-p btn-block" data-fb="paydlg">Avisar pago</button>',
+  auto='<div class="fb-soon-row">'+mi('account_balance')+'<div class="fb-txt"><strong>Débito domiciliado</strong><span class="fb-small fb-muted">Fluye debitará tu factura sin que transfieras cada mes.</span></div>'+sChip('info','Después del lanzamiento')+'</div>';
+ return '<section class="fb-panel fb-paycard" id="fbPayPanel" tabindex="-1" aria-labelledby="fbPayTitle"><h2 id="fbPayTitle">Método de pago</h2><div class="seg view pv-tabs" role="group" aria-label="Cómo quieres pagar"><button type="button" data-fb="paytab" data-v="auto" aria-pressed="'+(pt==='auto')+'">Pago automático</button><button type="button" data-fb="paytab" data-v="manual" aria-pressed="'+(pt==='manual')+'">Pago manual</button></div>'+(pt==='auto'?auto:manual)+
+  '<p class="fb-panel-note proto-only">Datos de ejemplo: la cuenta de Fluye la define Operations.</p></section>';}
+ function payDialog(){var banks=VE_BANKS.map(function(k){return '<option>'+esc(k[1])+'</option>';}).join('')+'<option>Otro</option>',due=st.payDue||0;
+  return '<div class="fb-scrim" data-fb="scrim"><div class="fb-dialog" role="dialog" aria-modal="true" aria-labelledby="fbPdTitle"><h2 id="fbPdTitle">Avisar pago</h2>'+
+   '<div class="frow">'+fld('fbp-a','Monto pagado (Bs)','<input id="fbp-a" class="mono" inputmode="decimal" value="'+nf2.format(rr(due*RATE))+'">',null,null,true)+fld('fbp-d','Fecha del pago','<input id="fbp-d" type="date" value="'+TODAY_+'" max="'+TODAY_+'">',null,null,true)+'</div>'+
+   '<div class="frow">'+fld('fbp-b','Banco emisor / Plataforma','<select id="fbp-b">'+banks+'</select>',null,null,true)+fld('fbp-r','Referencia','<input id="fbp-r" class="mono" placeholder="Número de operación">',null,null,true)+'</div>'+
+   fld('fbp-f','Comprobante (opcional)','<input id="fbp-f" type="file" accept=".pdf,.jpg,.jpeg,.png">')+
+   '<div class="actions" style="margin-top:12px"><button type="button" class="btn btn-t" data-fb="close">Cancelar</button><button type="button" class="btn btn-p" data-fb="sent">Enviar aviso de pago</button></div></div></div>';}
  function monthSummary(){var loading=L('all')||L('charges'),t=totalsUsd(chargesFor(CUR_M)),inv=invoiceFor(CUR_M),issued=nextMonthFirst(CUR_M);
   var hd='<div class="fb-month-head"><h2>'+esc(monthName(CUR_M))+'</h2>'+sChip('info','En curso')+'<span class="fb-small fb-muted">Se factura el '+esc(d(issued))+' y se paga a 5 días</span></div>';
   if(loading)return hd+'<section class="fb-kpis">'+[0,1,2].map(function(){return '<div class="fb-ms-metric">'+skeleton(2)+'</div>';}).join('')+'</section>';
@@ -4232,34 +4243,34 @@ var FB=(function(){
   return hd+'<section class="fb-kpis" aria-label="Resumen de '+esc(monthName(CUR_M))+'">'+tiles.map(function(x){return '<div class="fb-ms-metric'+(x[4]?' fb-key':'')+'"><span class="fb-ms-metric-label">'+mi(x[0])+esc(x[1])+'</span><span class="fb-ms-metric-value">'+nf2.format(x[2])+'<small>USD</small></span>'+x[5]+'<span class="fb-ms-metric-caption">'+esc(x[3])+'</span></div>';}).join('')+'</section>';}
  function outside(){if(L('all'))return '<section class="fb-panel">'+skeleton(3)+'</section>';if(!st.outside.length||st.data==='first')return '';
   return '<section class="fb-panel" aria-labelledby="fbOutTitle"><div class="fb-panel-head"><h2 id="fbOutTitle">¿Te pagaron por fuera?</h2><span class="fb-small fb-muted">Ventas vencidas hace más de 7 días sin pagos registrados</span></div><div>'+st.outside.map(function(o){
-   return '<div class="fb-out-row"><div class="fb-out-main"><strong>'+esc(o.customer)+'</strong><div class="fb-out-meta"><a class="fb-link" href="#" data-fb="sale" data-v="'+esc(o.id)+'">'+esc(o.id)+'</a><span>Factura <span class="fb-mono">'+esc(o.invoice)+'</span></span><span>Saldo <span class="fb-mono">'+esc(money(o.balance,curLabel(o.currency)))+'</span></span><span>'+o.daysOverdue+' días de atraso</span></div>'+
+   return '<div class="fb-out-row"><div class="fb-out-main"><strong>'+esc(o.customer)+'</strong><div class="fb-out-meta"><a class="fb-link" href="#" data-fb="osale" data-v="'+esc(o.id)+'">'+esc(o.id)+'</a><span>Factura <span class="fb-mono">'+esc(o.invoice)+'</span></span><span>Saldo <span class="fb-mono">'+esc(money(o.balance,curLabel(o.currency)))+'</span></span><span>'+o.daysOverdue+' días de atraso</span></div>'+
     '<div class="fb-out-ask">'+mi(o.query.status==='SENT'?'mark_email_read':'schedule')+(o.query.status==='SENT'?'Le preguntamos a tu cliente el '+esc(d(o.query.date))+' si ya pagó':'Si no respondes, le preguntamos a tu cliente el '+esc(d(o.query.date)))+'</div></div>'+
-    '<div class="fb-out-actions">'+(o.answered?'<span class="fb-small fb-muted">Respondiste «Sigue sin pagar»</span>':'<button class="fb-btn fb-sm fb-outlined" type="button" data-fb="paid" data-v="'+esc(o.id)+'">Me pagó: registrar pago</button><button class="fb-btn fb-sm fb-text" type="button" data-fb="unpaid" data-v="'+esc(o.id)+'">Sigue sin pagar</button>')+'</div></div>';}).join('')+'</div></section>';}
+    '<div class="fb-out-actions">'+(o.answered?'<span class="fb-small fb-muted">Respondiste «Sigue sin pagar»</span>':'<button class="fb-btn fb-sm fb-outlined" type="button" data-fb="paid" data-v="'+esc(o.id)+'">Registrar pago</button><button class="fb-btn fb-sm fb-text" type="button" data-fb="unpaid" data-v="'+esc(o.id)+'">Sigue sin pagar</button>')+'</div></div>';}).join('')+'</div></section>';}
  function conceptLine(c){var b=[];if(c.discount)b.push('con descuento por pronto pago');if(c.capped)b.push('tope de '+money(st.cap,'USD')+' aplicado');return b.length?'<span class="fb-note-line">'+esc(b.join(' · '))+'</span>':'';}
- function charges(){var body;
+ function charges(){var body,fddH='';
   if(L('all')||L('charges'))body=skeleton(5);
   else if(st.errCharges)body='<div class="fb-empty" role="alert">'+mi('cloud_off')+'<strong>No pudimos cargar los cargos.</strong><span>Revisa tu conexión e inténtalo de nuevo.</span><button class="fb-btn fb-text" type="button" data-fb="reload">Reintentar</button></div>';
   else if(st.data==='first')body='<div class="fb-empty">'+mi('receipt_long')+'<strong>Aún no tienes cargos.</strong><span>Fluye cobra cuando recibes el primer pago de una venta.</span></div>';
-  else{var all=chargesFor(CUR_M),t=totalsUsd(all),list=st.filter==='retained'?all.filter(function(c){return c.retained;}):st.filter==='invoice'?all.filter(function(c){return !c.retained;}):all,pages=Math.max(1,Math.ceil(list.length/st.pageSize));st.page=Math.min(st.page,pages);var start=(st.page-1)*st.pageSize,rows=list.slice(start,start+st.pageSize),hl=['Venta y cliente','Te pagaron','Fee + IVA','Cobro del fee'];
-   body=(st.disp?'<div class="fb-seg" role="group" aria-label="Filtrar cargos">'+[['all','Todos'],['retained','Retenidos'],['invoice','En factura']].map(function(x){return '<button type="button" data-fb="filter" data-v="'+x[0]+'" aria-pressed="'+(st.filter===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>':'')+
+  else{var all=chargesFor(CUR_M),t=totalsUsd(all),nr=all.filter(function(c){return c.retained;}).length,ff=st.disp?S.flt.fbc.st:'all',list=ff==='retained'?all.filter(function(c){return c.retained;}):ff==='invoice'?all.filter(function(c){return !c.retained;}):all,pages=Math.max(1,Math.ceil(list.length/st.pageSize));if(st.lastF!==ff){st.lastF=ff;st.page=1;}st.page=Math.min(st.page,pages);if(st.disp){PPOPTS['fbc.st']=[['all','Todos ('+all.length+')'],['retained','Retenidos ('+nr+')'],['invoice','En factura ('+(all.length-nr)+')']];fddH=fdd('fbc','st','Cobro del fee');}var start=(st.page-1)*st.pageSize,rows=list.slice(start,start+st.pageSize),hl=['Venta y cliente','Te pagaron','Fee + IVA','Cobro del fee'];
+   body=
     (rows.length?'<div class="fb-scroll"><table class="fb-stack"><caption class="fb-sr">Cargos de Fluye de '+esc(monthName(CUR_M))+'</caption><thead><tr><th>'+hl[0]+'</th><th class="fb-num">'+hl[1]+'</th><th class="fb-num">'+hl[2]+'</th><th>'+hl[3]+'</th></tr></thead><tbody>'+rows.map(function(c){
      return '<tr><td data-l="'+hl[0]+'"><div class="fb-sale-cell"><a href="#" data-fb="sale" data-v="'+esc(c.sale)+'">'+esc(c.sale)+' · '+esc(c.customer)+'</a><span>'+esc(ds(c.date))+' · '+originTag(c.origin)+'</span></div></td><td class="fb-num" data-l="'+hl[1]+'">'+esc(money(c.paid,curLabel(c.currency)))+conceptLine(c)+'</td><td class="fb-num" data-l="'+hl[2]+'">'+esc(money(c.total,curLabel(c.currency)))+'<span class="fb-note-line">'+esc(pctTxt(c.pct))+(c.capped?' · tope':'')+' · '+nf2.format(c.fee)+' + '+nf2.format(c.vat)+'</span></td><td data-l="'+hl[3]+'">'+(c.retained?sChip('success','Retenido'):sChip('neutral','En factura'))+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="fb-empty">'+mi('filter_alt_off')+'<span>No hay cargos con este filtro.</span></div>')+
     (pages>1?'<div class="fb-pager"><span>'+(start+1)+'–'+Math.min(start+st.pageSize,list.length)+' de '+list.length+'</span><button class="fb-iconbtn" type="button" data-fb="page" data-v="-1" aria-label="Página anterior"'+(st.page===1?' disabled':'')+'>'+mi('chevron_left')+'</button><button class="fb-iconbtn" type="button" data-fb="page" data-v="1" aria-label="Página siguiente"'+(st.page===pages?' disabled':'')+'>'+mi('chevron_right')+'</button></div>':'')+
     '<dl class="fb-totals"><dt>Fees del mes</dt><dd>'+esc(money(t.base,'USD'))+'</dd><dt>IVA 16 %</dt><dd>'+esc(money(t.vat,'USD'))+'</dd><dt>Total del mes</dt><dd>'+esc(money(t.total,'USD'))+'</dd>'+(st.disp?'<dt>Ya retenido</dt><dd>− '+esc(money(t.retained,'USD'))+'</dd>':'')+'<dt class="fb-grand">Va a tu factura</dt><dd class="fb-grand">'+esc(money(t.due,'USD'))+'</dd></dl>'+
     '<p class="fb-panel-note">Cada cargo va en la moneda de su venta; los totales, en dólares equivalentes. La factura fiscal incluye todos los fees del mes'+(st.disp?', también los ya retenidos':'')+'.</p>';}
-  return '<section class="fb-panel" aria-labelledby="fbChargesTitle"><div class="fb-panel-head"><div class="fb-titles"><h2 id="fbChargesTitle" tabindex="-1">Cargos de '+esc(monthOnly(CUR_M))+'</h2></div><button class="fb-btn fb-sm fb-outlined" type="button" data-fb="export"'+(st.data==='first'?' disabled':'')+'>'+mi('download')+'Exportar</button></div>'+body+'</section>';}
+  return '<section class="fb-panel" aria-labelledby="fbChargesTitle"><div class="fb-panel-head"><div class="fb-titles"><h2 id="fbChargesTitle" tabindex="-1">Cargos de '+esc(monthOnly(CUR_M))+'</h2></div><div class="fb-head-actions">'+fddH+'<button class="fb-btn fb-sm fb-outlined" type="button" data-fb="export"'+(st.data==='first'?' disabled':'')+'>'+mi('download')+'Exportar</button></div></div>'+body+'</section>';}
  function conditions(){if(L('all'))return '<section class="fb-panel">'+skeleton(4)+'</section>';var first=st.data==='first';
   return '<section class="fb-panel" aria-labelledby="fbCondTitle"><h2 id="fbCondTitle">Tus condiciones</h2><div><span class="fb-small fb-muted">Tu porcentaje de '+esc(monthOnly(CUR_M))+'</span><div class="fb-figure">'+esc(pctTxt(monthPct(CUR_M)))+'</div><span class="fb-small fb-muted">'+(first?'Aún no tienes cobros, así que empiezas en 4 %. Baja a medida que cobras más al mes.':'Según lo que cobraste en promedio en los últimos tres meses: '+esc(money(monthV(CUR_M),'USD'))+' al mes. Cuanto más cobras, menor es el porcentaje.')+'</span></div>'+
-   '<div class="fb-cond-meta"><div class="fb-cond-row"><span class="fb-muted">Modo de la cuenta</span>'+sChip('neutral',modeLabel())+'</div><div class="fb-cond-row"><span class="fb-muted">Tope por cobro</span><span class="fb-mono">'+(st.cap==null?'Sin tope':esc(money(st.cap,'USD')))+'</span></div><div class="fb-cond-row"><span class="fb-muted">IVA sobre el fee</span><span class="fb-mono">16 %</span></div><div class="fb-cond-row"><span class="fb-muted">Cobro automático</span><span>'+(st.disp?'En pagos en línea':'No disponible aún')+'</span></div><div class="fb-cond-row"><span class="fb-muted">Vigentes desde</span><span class="fb-mono">'+esc(d('2026-12-01'))+' · v1</span></div><div class="fb-cond-row"><span class="fb-muted">Próxima revisión</span><span class="fb-mono">'+esc(d('2027-12-01'))+'</span></div><div class="fb-cond-row"><span class="fb-muted">Tu ejecutiva</span><span>'+esc(EXEC.name)+'</span></div></div>'+
-   '<p class="fb-panel-note">Las acuerdas con Fluye; para cambiarlas, habla con tu ejecutiva. Valores de ejemplo.</p></section>';}
+   '<div class="fb-cond-meta"><div class="fb-cond-row"><span class="fb-muted">Modo de la cuenta</span>'+sChip('neutral',modeLabel())+'</div><div class="fb-cond-row"><span class="fb-muted">Tope por cobro</span><span class="fb-mono">'+(st.cap==null?'Sin tope':esc(money(st.cap,'USD')))+'</span></div><div class="fb-cond-row"><span class="fb-muted">IVA sobre el fee</span><span class="fb-mono">16 %</span></div><div class="fb-cond-row"><span class="fb-muted">Cobro automático</span><span>'+(st.disp?'En pagos en línea':'No disponible aún')+'</span></div><div class="fb-cond-row"><span class="fb-muted">Vigentes desde</span><span class="fb-mono">'+esc(d('2026-12-01'))+' · v1</span></div><div class="fb-cond-row"><span class="fb-muted">Próxima revisión</span><span class="fb-mono">'+esc(d('2027-12-01'))+'</span></div></div>'+
+   '<p class="fb-panel-note">Las acuerdas con Fluye; para cambiarlas, habla con tu ejecutiva.</p></section>';}
  function how(){var items=[['trending_down','Tu porcentaje baja cuando cobras más','Se calcula cada mes con lo que cobraste en promedio en los últimos tres meses y aplica igual a todos tus cobros del mes.'],['payments','Solo sobre lo que te pagaron','Con el descuento por pronto pago si lo diste. Lo no pagado y las ventas anuladas no pagan fee.']].concat(st.disp?[['bolt','En línea, se retiene al momento','Si tu cliente paga en línea, el fee sale del mismo cobro y ya no lo pagas en tu factura.']]:[]).concat([['description','Una factura al mes','Se emite el día 1 con todos los fees del mes más IVA, y se paga a 5 días.'],['account_balance','Pagas en bolívares','Por transferencia, a la tasa oficial del día del pago.']]);
-  return '<section class="fb-panel" aria-labelledby="fbHowTitle"><h2 id="fbHowTitle">Cómo se cobra</h2><div class="fb-how">'+items.map(function(x){return '<div class="fb-how-item"><span class="fb-ic">'+mi(x[0])+'</span><strong>'+esc(x[1])+'</strong><p>'+esc(x[2])+'</p></div>';}).join('')+'</div></section>';}
+  return '<section class="fb-panel" aria-labelledby="fbHowTitle"><h2 id="fbHowTitle">Cómo se cobra</h2><ol class="fb-howl">'+items.map(function(x){return '<li><strong>'+esc(x[1])+'</strong><p>'+esc(x[2])+'</p></li>';}).join('')+'</ol></section>';}
  function historyTab(){if(L('all'))return '<section class="fb-panel">'+skeleton(5)+'</section>';var inv=invoices(),pays=myPayments(),hl=['Factura','Total','Retenido','Tu pago','Saldo','Estado'];
   var statement=!inv.length?'<div class="fb-empty">'+mi('description')+'<strong>Aún no tienes facturas.</strong><span>La primera se emite el día 1 del mes siguiente a tu primer cargo.</span></div>':
    '<div class="fb-scroll"><table class="fb-stack"><caption class="fb-sr">Estado de cuenta por mes</caption><thead><tr><th>'+hl[0]+'</th><th class="fb-num">'+hl[1]+'</th>'+(st.disp?'<th class="fb-num">'+hl[2]+'</th>':'')+'<th>'+hl[3]+'</th><th class="fb-num">'+hl[4]+'</th><th>'+hl[5]+'</th></tr></thead><tbody>'+inv.map(function(f){var p=pays.filter(function(x){return x.month===f.month;})[0],balance=f.status==='PAID'||f.status==='COVERED'?0:f.due;
     return '<tr class="fb-clickable" data-fb="invoice" data-m="'+f.month+'"><td data-l="'+hl[0]+'"><strong>'+esc(monthName(f.month))+'</strong><span class="fb-due fb-mono">'+esc(f.number)+' · '+f.count+' cargos</span></td><td class="fb-num" data-l="'+hl[1]+'">'+nf2.format(f.total)+'</td>'+(st.disp?'<td class="fb-num" data-l="'+hl[2]+'">'+(f.retained?'− '+nf2.format(f.retained):'—')+'</td>':'')+'<td data-l="'+hl[3]+'">'+(p?'<span class="fb-mono">'+esc(money(p.bs,'Bs'))+'</span><span class="fb-due">'+esc(ds(p.date))+' · ref. '+esc(p.ref)+'</span>':'<span class="fb-muted">—</span>')+'</td><td class="fb-num" data-l="'+hl[4]+'"><strong>'+nf2.format(balance)+'</strong></td><td data-l="'+hl[5]+'">'+sChip(INV_STATUS[f.status][0],INV_STATUS[f.status][1])+dueLine(f)+'</td></tr>';}).join('')+'</tbody></table></div>'+
    '<p class="fb-panel-note">Montos en USD. Una factura fiscal por mes con todos los fees más IVA'+(st.disp?'; lo retenido en tus cobros se descuenta del saldo':'')+'. Tu pago se registra cuando Fluye confirma el comprobante.</p>';
-  return '<section class="fb-panel" aria-labelledby="fbStTitle"><div class="fb-panel-head"><h2 id="fbStTitle">Facturas y pagos</h2><span class="fb-small fb-muted">Toca una factura para ver su detalle</span></div>'+statement+'</section>';}
+  return '<section class="fb-panel" aria-labelledby="fbStTitle"><div class="fb-panel-head"><h2 id="fbStTitle">Facturas y pagos</h2></div>'+statement+'</section>';}
  function invoiceDialog(m){var f=invoiceFor(m);if(!f)return '';var lines=chargesFor(m),unpaid=f.status==='ISSUED'||f.status==='OVERDUE',p=myPayments().filter(function(x){return x.month===m;})[0];
   return '<div class="fb-scrim" data-fb="scrim"><div class="fb-dialog" role="dialog" aria-modal="true" aria-labelledby="fbDlgTitle"><h2 id="fbDlgTitle">'+esc(monthName(m))+'</h2><div class="fb-cond-row"><span class="fb-muted fb-mono">'+esc(f.number)+' · '+(f.count===1?'1 cargo':f.count+' cargos')+'</span>'+sChip(INV_STATUS[f.status][0],INV_STATUS[f.status][1])+'</div>'+
    '<p class="fb-panel-note">'+(f.status==='OPEN'?'Vista previa: la factura se emite el '+esc(d(f.issued))+' con los cargos que haya hasta fin de mes.':'Emitida el '+esc(d(f.issued))+(f.status==='PAID'?'; pagada el '+esc(d(f.paidAt)):f.status==='COVERED'?'; cubierta por lo retenido':'; '+(f.status==='OVERDUE'?'venció':'vence')+' el '+esc(d(f.dueDate)))+'. En la app se abre el PDF.')+'</p>'+
@@ -4268,13 +4279,16 @@ var FB=(function(){
    (p?'<h3>Tu pago</h3><div class="fb-summary"><div class="fb-cond-row"><span>'+esc(d(p.date))+' · ref. <span class="fb-mono">'+esc(p.ref)+'</span></span><span class="fb-mono">'+esc(money(p.bs,'Bs'))+'</span></div></div>':'')+
    '<div class="fb-foot">'+(unpaid?'<button class="fb-btn fb-outlined" type="button" data-fb="howpay">Ver cómo pagar</button>':'')+'<button class="fb-btn fb-filled" type="button" data-fb="close" id="fbDlgClose">Cerrar</button></div></div></div>';}
  function scenHtml(){var sel=function(id,label,opts,v){return '<div class="fb-field"><label for="'+id+'">'+label+'</label><select class="fb-select" id="'+id+'" data-fbs="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(v)===String(o[0])?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';};
-  return '<section class="fb2-scen proto-only" aria-labelledby="fbScenTitle"><h2 id="fbScenTitle">Escenario de Facturación</h2><p class="fb-note">Cambia el estado de la cuenta. En la app real esto lo decide el backend. El rol y el modo de la cuenta se cambian en «Decisiones» y en la política.</p>'+
+  var rk=myRole(),pv=rk==='operator'?'operator':rk==='owner'?'owner':'admin';
+  return '<section class="fb2-scen proto-only" aria-labelledby="fbScenTitle"><h2 id="fbScenTitle">Escenario del prototipo</h2><p class="fb-note">Cambia quién usa la pantalla y en qué estado está la cuenta. En la app real esto lo decide el backend.</p>'+
+   sel('pPersona','Persona',[['owner','Propietario'],['admin','Administrador'],['operator','Operador']],pv)+
    sel('pDisp','Cobro automático del fee (dispersión)',[['off','No, como en P1'],['on','Sí, en pagos en línea (futuro)']],st.disp?'on':'off')+
    sel('pV','Cobrado al mes (promedio de 3 meses)',[[3000,'USD 3.000 → 4 %'],[15000,'USD 15.000 → 2,87 %'],[100000,'USD 100.000 → 1,62 %'],[1000000,'USD 1.000.000 → 0,81 %']],st.V)+
    sel('pCap','Tope por cobro',[['','Sin tope'],['5','USD 5,00']],st.cap==null?'':st.cap)+
    sel('pNov','Factura de noviembre',[['UNPAID','Por pagar (vencida)'],['PAID','Pagada']],st.nov)+
    sel('pData','Datos',[['normal','Cuenta con movimiento'],['many','Muchos cargos en el mes (37)'],['first','Primer uso: sin cobros']],st.data)+
    sel('pOutside','¿Te pagaron por fuera?',[['one','Una venta'],['three','Tres ventas'],['none','Ninguna']],st.outSet)+
+   sel('pMode','Modo de la cuenta',[['CREDIT_EVALUATION','Con evaluación de crédito'],['COLLECTIONS_ONLY','Solo cobranza']],creditOn()?'CREDIT_EVALUATION':'COLLECTIONS_ONLY')+
    '<label class="fb-check"><input type="checkbox" data-fbs="pErr"'+(st.errCharges?' checked':'')+'>Falla la carga de Cargos</label><button class="btn btn-o" type="button" data-fb="slow">'+ic('hourglass_top')+'Simular carga lenta</button>'+
    '<p class="fb-note">El porcentaje sale de la fórmula por volumen con F en 1,0. El vendedor solo ve su porcentaje del mes.</p></section>';}
  function onBilling(){return /^#\/config\/billing/.test(location.hash||'');}
@@ -4282,20 +4296,23 @@ var FB=(function(){
  function load(keys,ms){keys.forEach(function(k){st.loading[k]=true;});rerender();setTimeout(function(){keys.forEach(function(k){delete st.loading[k];});rerender();},ms);}
  function copyFrom(id){var el=$(id);if(!el)return;var txt=el.textContent.trim();try{navigator.clipboard.writeText(txt).then(function(){toast('Copiado');},function(){toast('No se pudo copiar: selecciónalo con el teclado.');});}catch(err){toast('No se pudo copiar: selecciónalo con el teclado.');}}
  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fb]');if(!b||!b.closest('.fb2,.fb2-scen'))return;var a=b.getAttribute('data-fb'),v=b.getAttribute('data-v');
-  if(a==='scrim'){if(e.target!==b)return;st.dlg=null;rerender();return;}
+  if(a==='scrim'){if(e.target!==b)return;st.dlg=null;st.payDlg=false;rerender();return;}
   if(b.tagName==='A')e.preventDefault();
   if(a==='tab'){st.tab=v;rerender();var t=$('fbtab-'+v);if(t)t.focus();}
   else if(a==='invoice'){st.dlg=b.getAttribute('data-m');rerender();var c=$('fbDlgClose');if(c)c.focus();}
-  else if(a==='close'){st.dlg=null;rerender();}
+  else if(a==='close'){st.dlg=null;st.payDlg=false;rerender();}
+  else if(a==='paydlg'){st.payDue=unpaidInvoices().reduce(function(s,f){return s+f.due;},0);st.payDlg=true;rerender();var pa=$('fbp-r');if(pa)pa.focus();}
   else if(a==='howpay'){st.dlg=null;st.tab='month';rerender();var pp=$('fbPayPanel');if(pp){pp.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});pp.focus({preventScroll:true});}}
   else if(a==='copy')copyFrom(v);
-  else if(a==='sent')toast('En la app se abre el envío del comprobante a '+EXEC.name+'.');
+  else if(a==='paytab'){st.payTab=v;rerender();}
+  else if(a==='copyall'){var tx=PAY_TO.map(function(x){return x[0]+': '+x[1];}).join('\n');try{navigator.clipboard.writeText(tx);}catch(err){}toast('Datos de la cuenta copiados');}
+  else if(a==='sent'){var ma=$('fbp-a'),md=$('fbp-d'),mr=$('fbp-r'),miss=(!ma||!ma.value.trim())?'el monto':(!md||!md.value)?'la fecha':(!mr||!mr.value.trim())?'la referencia':'';if(miss){toast('Falta '+miss+' del pago.');return;}st.payDlg=false;rerender();toast('En la app se envía el aviso de pago con el comprobante a '+EXEC.name+'.');}
   else if(a==='export')toast('En la app se descargan los cargos de '+monthName(CUR_M)+' en CSV.');
   else if(a==='filter'){st.filter=v;st.page=1;rerender();}
   else if(a==='reload'){st.errCharges=false;load(['charges'],700);}
   else if(a==='page'){st.page+=Number(v);rerender();var h=$('fbChargesTitle');if(h)h.focus();}
   else if(a==='sale')toast('En la app se abre la venta '+v+'.');
-  else if(a==='paid')toast('En la app se abre la venta '+v+' para registrar el pago.');
+  else if(a==='paid'||a==='osale'){location.hash='#/sales/'+v;}
   else if(a==='unpaid'){b.disabled=true;setTimeout(function(){var o=st.outside.filter(function(x){return x.id===v;})[0];if(o)o.answered=true;rerender();if(o)toast('Anotado. Le preguntaremos a tu cliente el '+d(o.query.date)+'.');},500);}
   else if(a==='slow')load(['all'],2500);
  });
@@ -4307,14 +4324,17 @@ var FB=(function(){
   else if(k==='pData'){st.data=t.value;st.page=1;load(['all'],500);}
   else if(k==='pOutside'){st.outSet=t.value;st.outside=outsideRows(t.value);rerender();}
   else if(k==='pErr'){st.errCharges=t.checked;load(['charges'],500);}
+  /* Persona y modo: cambian el usuario de la sesión y el modo de la cuenta del prototipo, igual que «Decisiones» y la política. */
+  else if(k==='pPersona'){var uid=t.value==='owner'?'u1':t.value==='operator'?'u2':(myRole()==='admin'?S.dec.role:'u4');S.dec.role=uid;S.seller.name=sessUser().name;load(['all'],500);}
+  else if(k==='pMode'){S.policy.credit=t.value==='CREDIT_EVALUATION';rerender();}
  });
- document.addEventListener('keydown',function(e){if(e.key==='Escape'&&st.dlg&&onBilling()){st.dlg=null;rerender();return;}
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(st.dlg||st.payDlg)&&onBilling()){st.dlg=null;st.payDlg=false;rerender();return;}
   if(e.target&&e.target.matches&&e.target.matches('.fb2 .fb-tab')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){st.tab=st.tab==='month'?'history':'month';rerender();var t=$('fbtab-'+st.tab);if(t)t.focus();}});
  return {view:view,forbidden:forbidden,scen:scenHtml,st:st,onBilling:onBilling};
 })();
 vBilling=function(){return FB.view();};
-(function(){var _lp=layerProto;layerProto=function(){var o=_lp();if(!FB.onBilling()||!isPriv())return o;
- o=o.replace('<button class="btn" data-act="map">','<button class="btn" data-act="fbScen" aria-expanded="'+!!FB.st.scen+'">Escenario</button><button class="btn" data-act="map">');
+(function(){var _lp=layerProto;layerProto=function(){var o=_lp();if(!FB.onBilling())return o;
+ o=o.replace('<button class="btn" data-act="map">','<button class="btn" data-act="fbScen" aria-expanded="'+!!FB.st.scen+'">'+ic('tune')+'Escenario</button><button class="btn" data-act="map">');
  return o+(FB.st.scen?FB.scen():'');};})();
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="fbScen"]');if(!b)return;FB.st.scen=!FB.st.scen;route();});
 mvpData();
