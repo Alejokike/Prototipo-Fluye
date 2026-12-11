@@ -50,12 +50,12 @@ Fluye es la plataforma del **Ecosistema de Crédito Comercial** para mercados B2
 
 **Decisiones vigentes:**
 - **Roles:** tres (Propietario, Administrador y Operador) y puede haber varios Propietarios (DC-013, 15-oct). La página de decisiones de octubre todavía habla de cuatro roles; manda la decisión del 15-oct.
-- **Pagos:** medios con aviso y registro manual, sin riel. El cliente marca «Ya pagué» y el vendedor aprueba o devuelve. Se permiten pagos parciales; no hay sobrepago ni saldo a favor.
+- **Pagos:** medios con aviso y registro manual, sin riel. El cliente marca «Ya pagué» y cualquiera del equipo (Propietario, Administrador u Operador) confirma o devuelve; el Operador también registra pagos directamente (flujo de punta a punta, 9-dic). Se permiten pagos parciales; no hay sobrepago ni saldo a favor.
 - **Factura:** opcional en cualquier venta (venta mínima: solo monto y plazo).
 - **Plan de pago:** solo pago único y cuotas fijas.
-- **Enlace seguro:** vence a los 14 días y se puede regenerar. Se envía por correo en español e inglés.
-- **Monedas:** USD y VES con tasa manual. La moneda base queda fija con la primera venta. **Las monedas distintas nunca se suman.**
-- **Avisos:** solo por correo, con cadencia posterior al vencimiento, y pausa de ventas por mora. El logo del vendedor sí entra en los correos (15-oct).
+- **Enlace seguro:** no vence; Propietario y Administrador lo revocan y generan uno nuevo (9-dic). El cliente entra con su RIF o cédula y un código al correo, sin cuenta. Se envía por correo en español e inglés.
+- **Monedas:** USD y VES con tasa automática (BCV); no hay tasas manuales (9-dic). La moneda base queda fija con la primera venta. **Las monedas distintas nunca se suman.**
+- **Avisos:** solo por correo, con cadencia posterior al vencimiento. El bloqueo de ventas por atraso queda fuera de P1 (9-dic); no hay intereses ni recargos. El logo del vendedor sí entra en los correos (15-oct).
 - **No entran:** exportar (Q-04) ni el cobro automático (Q-05).
 
 **Fuera de octubre.** Hoy el bloque MASTER de `app.js` lo oculta o lo bloquea:
