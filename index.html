@@ -2059,6 +2059,32 @@ body.demo.ext .proto:hover .keep,body.demo.ext .proto .keep:focus-visible{opacit
 .main:has(.fb2 .fb-scrim){z-index:46}
 /* SC-022 · filtro de cargos (opción 1): desplegable «Cobro del fee» con conteos, junto a Exportar */
 .fb2 .fb-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* SC-018 · retenciones fiscales del cliente (requerimiento del 12-dic) */
+.btn[hidden]{display:none!important}
+.pv-rtc{display:grid;gap:4px}
+.pv-rtc .muted{margin:0}
+.pv-rt{display:grid;gap:16px;align-content:start}
+.pv-rt[hidden],.pv-rts[hidden],.pv-rtd[hidden],.pv-rts p[hidden]{display:none}
+.pv-rt h2,.pv-rts h3{margin:0}
+.pv-rtt{display:flex;gap:20px;flex-wrap:wrap}
+.pv-rts{display:grid;gap:12px;padding-top:12px;border-top:1px solid var(--outline-variant)}
+.pv-rts .fld,.pv-rtd .fld{margin:0}
+.pv-rts p{margin:0}
+.pv-rtd{display:grid;gap:12px}
+.pv-rts .frow,.pv-rtd .frow{gap:12px}
+.pv-rts-sum{margin:0}
+.pv-prw{display:grid;gap:2px}
+.pv-pa{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 12px}
+.pv-rth{margin:16px 0 4px}
+.pv-rr{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--outline-variant)}
+.pv-rr:first-child{border-top:0}
+.pv-rm{min-width:0;display:grid;gap:2px}
+.pv-ra{display:grid;gap:8px;justify-items:end;flex:none}
+.pv-ra .pv-pa{padding:0;justify-content:flex-end}
+.pv-rdlg{max-height:90vh;overflow:auto;display:grid;gap:12px}
+/* SC-018 · ícono de pago con retención fiscales y modal de carga */
+.pv-rk{display:inline-flex;vertical-align:middle;color:var(--primary);margin-inline-start:4px}
+.pv-rk .i{font-size:16px}
 </style>
 </head>
 <body>
