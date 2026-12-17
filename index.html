@@ -1907,6 +1907,8 @@ body.demo.ext .proto:hover .keep,body.demo.ext .proto .keep:focus-visible{opacit
 .fb2 .fb-due.fb-late { color: var(--error); }
 .fb2 .fb-notice { display: flex; gap: var(--s3); align-items: center; padding: var(--s3) var(--s4); border-radius: var(--shape-card); flex-wrap: wrap; }
 .fb2 .fb-notice.fb-success { background: var(--success-container); color: var(--on-success-container); }
+/* Aviso de factura vencida (modo demo, sin tarjetas de pago) */
+.fb2 .fb-notice.fb-error { background: var(--error-container); color: var(--on-error-container); }
 /* Pendiente de pago + cómo pagar */
 .fb2 .fb-owe { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s6); align-items: stretch; }
 .fb2 .fb-owe-top { display: flex; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; align-items: center; }
@@ -2015,7 +2017,7 @@ body.demo.ext .proto:hover .keep,body.demo.ext .proto .keep:focus-visible{opacit
 .fb2 .fb-how-item .fb-ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--primary-container); color: var(--on-primary-container); }
 .fb2 .fb-how-item strong { font-weight: 600; }
 .fb2 .fb-how-item p { margin: 0; color: var(--on-surface-variant); font-size: 13px; line-height: 18px; }
-.fb2 .fb-custody { margin: 0; text-align: center; font-size: 12px; line-height: 16px; color: var(--on-surface-variant); display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.fb2 .fb-custody { margin: 0; text-align: end; font-size: 12px; line-height: 16px; color: var(--on-surface-variant); display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
 .fb2 .fb-custody .ms-icon { font-size: 15px; }
 /* Vacío, esqueleto, diálogo, snackbar, prototipo */
 .fb2 .fb-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s2); padding: var(--s8) var(--s4); color: var(--on-surface-variant); }
